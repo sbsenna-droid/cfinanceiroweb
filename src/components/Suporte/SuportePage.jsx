@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Mail, ArrowLeft, Send } from 'lucide-react';
+import { Mail, ArrowLeft, Send, LogOut } from 'lucide-react';
 
-export default function SuportePage({ onBack, usuarioAtual }) {
+export default function SuportePage({ onBack, usuarioAtual, onLogout }) {
   const [assunto, setAssunto] = useState('');
   const [mensagem, setMensagem] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -17,8 +17,6 @@ export default function SuportePage({ onBack, usuarioAtual }) {
     setEnviando(true);
 
     try {
-      // Simulação de envio de e-mail
-      // Em produção, você deve conectar com um backend real para enviar e-mails
       const response = await fetch('https://cfinanceiro.sakura.ne.jp/suporte.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -49,8 +47,33 @@ export default function SuportePage({ onBack, usuarioAtual }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 p-4">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 flex flex-col">
+      {/* Header */}
+      <header className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 shadow-lg">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold">💰 CFinanceiro</h1>
+            {usuarioAtual && (
+              <span className="text-sm bg-white/20 px-3 py-1 rounded-full">
+                {usuarioAtual.plano === 'premium' ? '⭐ Premium' : 'Gratuito'}
+              </span>
+            )}
+          </div>
+          {usuarioAtual && (
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Sair</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Content */}
+      <div className="flex-1 p-4 pb-28">
+        <div className="max-w-2xl mx-auto">
         {/* Cabeçalho */}
         <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
           <button 
@@ -148,31 +171,39 @@ export default function SuportePage({ onBack, usuarioAtual }) {
           <div className="mt-6 pt-6 border-t border-gray-200">
             <h3 className="font-bold text-gray-800 mb-3">📞 Outras formas de contato:</h3>
             <div className="space-y-2 text-sm text-gray-600">
-              <p>📧 E-mail: suporte@cfinanceiro.com</p>
+              <p>📧 E-mail: <a href="mailto:suporte@cfinanceiro.com" className="text-purple-600 hover:underline">suporte@cfinanceiro.com</a></p>
               <p>⏰ Horário de atendimento: Segunda a Sexta, 9h às 18h</p>
               <p>⚡ Tempo médio de resposta: 24 horas</p>
             </div>
           </div>
         </div>
-
-        {/* FAQ Rápido */}
-        <div className="bg-white rounded-lg shadow-lg p-6 mt-6">
-          <h3 className="font-bold text-gray-800 mb-4 text-xl">❓ Perguntas Frequentes</h3>
-          <div className="space-y-4">
-            <div>
-              <p className="font-semibold text-gray-700">Como faço upgrade para Premium?</p>
-              <p className="text-sm text-gray-600">Clique no botão "Torne-se Premium" no topo da página.</p>
-            </div>
-            <div>
-              <p className="font-semibold text-gray-700">Meus dados estão seguros?</p>
-              <p className="text-sm text-gray-600">Sim! Utilizamos criptografia e segurança de ponta.</p>
-            </div>
-            <div>
-              <p className="font-semibold text-gray-700">Posso exportar meus dados?</p>
-              <p className="text-sm text-gray-600">Usuários Premium podem exportar para Excel e PDF.</p>
-            </div>
-          </div>
         </div>
+      </div>
+
+      {/* Footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-purple-600 to-blue-600 border-t-3 border-purple-700 flex justify-around items-center h-24 shadow-lg z-40">
+        <button 
+          onClick={onBack}
+          className="flex flex-col items-center justify-center gap-1 text-white transition-transform hover:scale-110 p-4"
+        >
+          <span className="text-2xl">💰</span>
+          <span className="text-xs font-bold">Movimentos</span>
+        </button>
+
+        <button 
+          onClick={onBack}
+          className="flex flex-col items-center justify-center gap-1 text-white transition-transform hover:scale-110 p-4"
+        >
+          <span className="text-2xl">📂</span>
+          <span className="text-xs font-bold">Categorias</span>
+        </button>
+
+        <button 
+          className="flex flex-col items-center justify-center gap-1 text-white transition-transform hover:scale-110 p-4"
+        >
+          <span className="text-2xl">⭐</span>
+          <span className="text-xs font-bold">Premium</span>
+        </button>
       </div>
     </div>
   );

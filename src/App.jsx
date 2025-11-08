@@ -25,7 +25,6 @@ export default function App() {
   const [showPremiumMenu, setShowPremiumMenu] = useState(false);
   const [showFooterPremiumMenu, setShowFooterPremiumMenu] = useState(false);
   const [showSupportMenu, setShowSupportMenu] = useState(false);
-  const [showAdModal, setShowAdModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [iaPrevisao, setIaPrevisao] = useState('');
   const [loadingIA, setLoadingIA] = useState(false);
@@ -96,13 +95,6 @@ export default function App() {
     }
   };
 
-  // Mostrar anúncio para usuários gratuitos
-  useEffect(() => {
-    if (usuarioAtual && usuarioAtual.plano === 'gratuito') {
-      setShowAdModal(true);
-    }
-  }, [usuarioAtual]);;
-
   const salvarDados = async (novasCategorias = categorias, novosMovimentos = movimentos) => {
     // Dados agora são salvos pela API quando o usuário faz ações
     // Esta função pode ser mantida para compatibilidade
@@ -166,9 +158,13 @@ export default function App() {
         `⚠️ Aviso: Detectamos um aumento de 20% em despesas. Revise categorias críticas. 🎯 Ação: Corte gastos em Alimentação e Transporte.`
       ];
       
-      setIaPrevisao(previsoes[Math.floor(Math.random() * previsoes.length)]);
+      const previsao = previsoes[Math.floor(Math.random() * previsoes.length)];
+      setIaPrevisao(previsao);
+      alert(`🤖 PREVISÃO COM IA\n\n${previsao}`);
     } catch (error) {
-      setIaPrevisao('❌ Erro ao gerar previsão. Tente novamente.');
+      const erro = '❌ Erro ao gerar previsão. Tente novamente.';
+      setIaPrevisao(erro);
+      alert(erro);
     }
     setLoadingIA(false);
   };
@@ -194,7 +190,7 @@ export default function App() {
   }
 
   if (currentPage === 'suporte') {
-    return <SuportePage onBack={() => setCurrentPage('categorias')} usuarioAtual={usuarioAtual} />;
+    return <SuportePage onBack={() => setCurrentPage('categorias')} usuarioAtual={usuarioAtual} onLogout={handleLogout} />;
   }
 
   const handleClickOutside = (e) => {
@@ -229,7 +225,6 @@ export default function App() {
                 className="support-menu-button px-3 sm:px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-lg transition font-bold text-sm sm:text-base flex items-center gap-2"
                 onClick={() => setShowSupportMenu(!showSupportMenu)}
               >
-                <Mail className="w-4 h-4" />
                 <span className="hidden sm:inline">Menu</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
@@ -245,6 +240,26 @@ export default function App() {
                   >
                     <Mail className="w-4 h-4" />
                     Suporte
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setShowFooterPremiumMenu(!showFooterPremiumMenu);
+                      setShowSupportMenu(false);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-gray-100 transition text-gray-700 flex items-center gap-2"
+                  >
+                    <Zap className="w-4 h-4" />
+                    Plano pago
+                  </button>
+                  <button 
+                    onClick={() => {
+                      handleLogout();
+                      setShowSupportMenu(false);
+                    }}
+                    className="w-full text-left px-4 py-3 hover:bg-gray-100 transition text-gray-700 flex items-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Sair
                   </button>
                 </div>
               )}
@@ -262,10 +277,11 @@ export default function App() {
             <>
               {usuarioAtual?.plano === 'gratuito' && (
                 <button 
-                  onClick={() => alert('🚀 Upgrade para Premium:\n\n⭐ Acesso a Dashboard Premium\n📊 Gráficos avançados\n🤖 Análise com IA\n📥 Exportar dados\n📧 Enviar relatórios\n\nValor: R$ 9,90/mês')}
+                  onClick={() => setCurrentPage('signup')}
                   className="hidden sm:flex items-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-gray-800 px-3 sm:px-4 py-2 rounded-lg font-bold transition text-sm sm:text-base cursor-pointer"
+                  title="Cadastre-se no plano Premium"
                 >
-                  ⭐ Torne-se Premium
+                  💳 Plano Pago
                 </button>
               )}
               
@@ -277,54 +293,6 @@ export default function App() {
           )}
         </div>
       </header>
-
-      {showAdModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h2 className="text-2xl font-bold mb-4">📺 Publicidade - Google AdSense</h2>
-            
-            {/* Placeholder para AdSense */}
-            <div className="mb-6 bg-gray-100 border-2 border-gray-300 rounded-lg p-8 text-center">
-              <div className="bg-white p-4 rounded shadow-md mb-4">
-                <div className="text-sm text-gray-500 mb-2">Google AdSense</div>
-                <div className="h-40 bg-gradient-to-r from-blue-100 to-purple-100 rounded flex items-center justify-center mb-2">
-                  <div className="text-center">
-                    <p className="text-gray-400 text-lg font-semibold">📢 Anúncio em Vídeo</p>
-                    <p className="text-xs text-gray-400">Duração: ~30 segundos</p>
-                  </div>
-                </div>
-              </div>
-              <p className="text-xs text-gray-500">Espaço de anúncio responsivo do Google AdSense</p>
-            </div>
-
-            {/* Vídeo Placeholder */}
-            <div className="mb-6 bg-black rounded-lg overflow-hidden shadow-lg">
-              <div className="aspect-video bg-gradient-to-b from-gray-800 to-black flex items-center justify-center">
-                <div className="text-center">
-                  <p className="text-white text-2xl mb-2">▶️</p>
-                  <p className="text-white text-sm">Reproduzindo vídeo publicitário...</p>
-                  <p className="text-gray-400 text-xs mt-2">Você pode fechar em 5 segundos</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Informações */}
-            <div className="bg-blue-50 border-l-4 border-blue-600 p-4 mb-6 rounded">
-              <p className="text-sm text-gray-700">
-                <span className="font-bold">💡 Nota:</span> Você está usando a versão gratuita do CFinanceiro. Para remover anúncios e acessar recursos premium, 
-                <span className="font-bold text-blue-600"> assine por R$ 9,90/mês</span>
-              </p>
-            </div>
-
-            <button 
-              onClick={() => setShowAdModal(false)} 
-              className="w-full px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-bold hover:opacity-90 transition text-lg"
-            >
-              ✓ Entendido - Continuar
-            </button>
-          </div>
-        </div>
-      )}
 
       {showLoginModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -358,7 +326,7 @@ export default function App() {
         )}
 
         {currentPage === 'movimentos' && (
-          <MovimentosPage usuarioAtual={usuarioAtual} categorias={categorias} movimentos={movimentos} setMovimentos={setMovimentos} salvarDados={salvarDados} simboloMoeda={simboloMoeda} onNeedLogin={() => setCurrentPage('login')} />
+          <MovimentosPage usuarioAtual={usuarioAtual} categorias={categorias} movimentos={movimentos} setMovimentos={setMovimentos} salvarDados={salvarDados} simboloMoeda={simboloMoeda} moeda={moeda} onNeedLogin={() => setCurrentPage('login')} />
         )}
 
         {currentPage === 'categorias' && (
@@ -376,34 +344,12 @@ export default function App() {
         backgroundColor: '#667eea',
         borderTop: '3px solid #764ba2',
         display: 'flex',
-        justifyContent: 'space-around',
+        justifyContent: 'center',
+        gap: '20px',
         alignItems: 'center',
         boxShadow: '0 -4px 20px rgba(0,0,0,0.3)',
         zIndex: 40
       }}>
-        <button 
-          onClick={() => setCurrentPage('dashboard')} 
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'white',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '10px 20px',
-            fontSize: '28px',
-            transition: 'transform 0.2s'
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-        >
-          <span>📊</span>
-          <span style={{ fontSize: '12px', fontWeight: 'bold' }}>Dashboard</span>
-        </button>
-
         <button 
           onClick={() => setCurrentPage('movimentos')} 
           style={{
@@ -415,8 +361,8 @@ export default function App() {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            padding: '10px 20px',
+            gap: '2px',
+            padding: '10px 10px',
             fontSize: '28px',
             transition: 'transform 0.2s'
           }}
@@ -438,8 +384,8 @@ export default function App() {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            padding: '10px 20px',
+            gap: '2px',
+            padding: '10px 10px',
             fontSize: '28px',
             transition: 'transform 0.2s'
           }}
@@ -448,133 +394,160 @@ export default function App() {
         >
           <span>📂</span>
           <span style={{ fontSize: '12px', fontWeight: 'bold' }}>Categorias</span>
+        <button 
+          onClick={() => setCurrentPage('suporte')}
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: 'white',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '2px',
+            padding: '10px 10px',
+            fontSize: '28px',
+            transition: 'transform 0.2s'
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+          onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        >
+          <span>📧</span>
+          <span style={{ fontSize: '12px', fontWeight: 'bold' }}>Suporte</span>
         </button>
 
-        {usuarioAtual?.plano === 'premium' && (
-          <div style={{ position: 'relative' }}>
-            <button 
-              className="footer-premium-button"
-              onClick={() => setShowFooterPremiumMenu(!showFooterPremiumMenu)} 
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'white',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                padding: '10px 20px',
-                fontSize: '28px',
-                transition: 'transform 0.2s'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-              title="Menu Premium"
-            >
-              <span>⭐</span>
-              <span style={{ fontSize: '12px', fontWeight: 'bold' }}>Premium</span>
-            </button>
+        <div style={{ position: 'relative' }}>
+        </button>
 
-            {showFooterPremiumMenu && (
-              <div className="footer-premium-menu" style={{
-                position: 'absolute',
-                bottom: '120px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                backgroundColor: 'white',
-                color: '#333',
-                borderRadius: '8px',
-                boxShadow: '0 -4px 15px rgba(0,0,0,0.2)',
-                zIndex: 50,
-                minWidth: '220px',
-                overflow: 'hidden'
-              }}>
-                <button 
-                  onClick={() => {
-                    setCurrentPage('dashboard');
-                    setShowFooterPremiumMenu(false);
-                  }} 
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '12px 16px',
-                    border: 'none',
-                    backgroundColor: 'white',
-                    cursor: 'pointer',
-                    borderBottom: '1px solid #eee',
-                    fontSize: '14px'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
-                >
-                  📊 Dashboard Premium
-                </button>
-                <button 
-                  onClick={() => {
-                    gerarPrevisaoIA();
-                    setShowFooterPremiumMenu(false);
-                  }} 
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '12px 16px',
-                    border: 'none',
-                    backgroundColor: 'white',
-                    cursor: 'pointer',
-                    borderBottom: '1px solid #eee',
-                    fontSize: '14px'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
-                >
-                  🤖 Previsão com IA
-                </button>
-                <button 
-                  onClick={() => {
-                    alert('📊 Exportar para Excel (em desenvolvimento)');
-                    setShowFooterPremiumMenu(false);
-                  }} 
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '12px 16px',
-                    border: 'none',
-                    backgroundColor: 'white',
-                    cursor: 'pointer',
-                    borderBottom: '1px solid #eee',
-                    fontSize: '14px'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
-                >
-                  📥 Exportar Excel
-                </button>
-                <button 
-                  onClick={() => {
-                    alert('📄 Gerar PDF (em desenvolvimento)');
-                    setShowFooterPremiumMenu(false);
-                  }} 
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '12px 16px',
-                    border: 'none',
-                    backgroundColor: 'white',
-                    cursor: 'pointer',
-                    borderBottom: '1px solid #eee',
-                    fontSize: '14px'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
-                >
-                  📄 Gerar PDF
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        <div style={{ position: 'relative' }}>
+          <button 
+            className="footer-premium-button"
+            onClick={() => setShowFooterPremiumMenu(!showFooterPremiumMenu)} 
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'white',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '2px',
+              padding: '10px 10px',
+              fontSize: '28px',
+              transition: 'transform 0.2s'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+            title="Menu Premium"
+          >
+            <span>⭐</span>
+            <span style={{ fontSize: '12px', fontWeight: 'bold' }}>Plano pago</span>
+          </button>
+
+          {showFooterPremiumMenu && (
+            <div className="footer-premium-menu" style={{
+              position: 'absolute',
+              bottom: '120px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              backgroundColor: 'white',
+              color: '#333',
+              borderRadius: '8px',
+              boxShadow: '0 -4px 15px rgba(0,0,0,0.2)',
+              zIndex: 50,
+              minWidth: '220px',
+              overflow: 'hidden'
+            }}>
+              <button 
+                onClick={() => {
+                  setCurrentPage('dashboard');
+                  setShowFooterPremiumMenu(false);
+                  if (movimentos.length === 0) {
+                    setTimeout(() => {
+                      alert('📊 DASHBOARD\n\nVocê está no Dashboard!\n\nPara visualizar seus dados financeiros:\n\n1️⃣ Clique em "Movimentos" no menu inferior\n2️⃣ Adicione suas receitas e despesas\n3️⃣ Volte ao Dashboard para ver os gráficos\n\n💡 Dica: Quanto mais dados você adicionar, mais insights terá sobre suas finanças!');
+                    }, 500);
+                  }
+                }} 
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  border: 'none',
+                  backgroundColor: 'white',
+                  cursor: 'pointer',
+                  borderBottom: '1px solid #eee',
+                  fontSize: '14px'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+              >
+                📊 Dashboard
+              </button>
+              <button 
+                onClick={() => {
+                  gerarPrevisaoIA();
+                  setShowFooterPremiumMenu(false);
+                }} 
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  border: 'none',
+                  backgroundColor: 'white',
+                  cursor: 'pointer',
+                  borderBottom: '1px solid #eee',
+                  fontSize: '14px'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+              >
+                🤖 Previsão com IA
+              </button>
+              <button 
+                onClick={() => {
+                  alert('📊 EXPORTAR PARA EXCEL\n\n✅ Funcionalidade em desenvolvimento!\n\nEm breve você poderá exportar todos os seus movimentos financeiros para uma planilha Excel (.xlsx) com:\n\n• Relatórios detalhados\n• Gráficos e tabelas\n• Filtros por data e categoria\n• Formato profissional\n\nAguarde as próximas atualizações! 🚀');
+                  setShowFooterPremiumMenu(false);
+                }} 
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  border: 'none',
+                  backgroundColor: 'white',
+                  cursor: 'pointer',
+                  borderBottom: '1px solid #eee',
+                  fontSize: '14px'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+              >
+                📥 Exportar Excel
+              </button>
+              <button 
+                onClick={() => {
+                  alert('📄 GERAR RELATÓRIO PDF\n\n✅ Funcionalidade em desenvolvimento!\n\nEm breve você poderá gerar relatórios em PDF com:\n\n• Resumo executivo financeiro\n• Gráficos de receitas e despesas\n• Análise mensal detalhada\n• Comparativos por categoria\n• Design profissional\n\nPerfeito para apresentações e arquivamento! 🚀');
+                  setShowFooterPremiumMenu(false);
+                }} 
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '12px 16px',
+                  border: 'none',
+                  backgroundColor: 'white',
+                  cursor: 'pointer',
+                  borderBottom: '1px solid #eee',
+                  fontSize: '14px'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+              >
+                📄 Gerar PDF
+              </button>
+            </div>
+          )}
+        </div>
 
 
       </div>

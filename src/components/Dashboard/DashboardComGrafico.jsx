@@ -1,5 +1,5 @@
 import React from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 
 export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloMoeda = 'R$', onNeedLogin }) {
   const totalReceita = movimentos.filter(m => m.tipo === 'receita').reduce((a, m) => a + m.valor, 0);
@@ -12,9 +12,9 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
     { name: 'Despesas', value: totalDespesa }
   ];
 
-  // Dados por categoria
+  // Dados por categoria - APENAS DESPESAS
   const categoriasGastos = {};
-  movimentos.forEach(m => {
+  movimentos.filter(m => m.tipo === 'despesa').forEach(m => {
     if (!categoriasGastos[m.categoria]) {
       categoriasGastos[m.categoria] = 0;
     }
@@ -25,6 +25,27 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
     name: categoria,
     value: total
   }));
+
+  // Dados mensais para gráfico de barras
+  const dadosMensais = {};
+  movimentos.forEach(m => {
+    const mes = new Date(m.data).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+    if (!dadosMensais[mes]) {
+      dadosMensais[mes] = { mes: mes, receitas: 0, despesas: 0 };
+    }
+    if (m.tipo === 'receita') {
+      dadosMensais[mes].receitas += m.valor;
+    } else {
+      dadosMensais[mes].despesas += m.valor;
+    }
+  });
+
+  const dadosBarras = Object.values(dadosMensais).sort((a, b) => {
+    const [mesA, anoA] = a.mes.split(' ');
+    const [mesB, anoB] = b.mes.split(' ');
+    return new Date(anoA, ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'].indexOf(mesA.toLowerCase()), 1) - 
+           new Date(anoB, ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'].indexOf(mesB.toLowerCase()), 1);
+  });
 
   const COLORS = ['#10b981', '#ef4444'];
   const COLORS_CATEGORIA = ['#667eea', '#764ba2', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#14b8a6', '#f97316'];
@@ -37,18 +58,22 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-green-500">
           <p className="text-gray-600 text-xs sm:text-sm font-medium">Total Receitas</p>
-          <p className="text-2xl sm:text-3xl font-bold text-green-600 mt-2">{simboloMoeda}{totalReceita > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-green-600 mt-2">
+            {totalReceita > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}
+          </p>
         </div>
 
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-red-500">
           <p className="text-gray-600 text-xs sm:text-sm font-medium">Total Despesas</p>
-          <p className="text-2xl sm:text-3xl font-bold text-red-600 mt-2">{simboloMoeda}{totalDespesa > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-red-600 mt-2">
+            {totalDespesa > 0 ? `${simboloMoeda} ${totalDespesa.toFixed(2).replace('.', ',')}` : '-'}
+          </p>
         </div>
 
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-blue-500">
           <p className="text-gray-600 text-xs sm:text-sm font-medium">Saldo</p>
           <p className={`text-2xl sm:text-3xl font-bold mt-2 ${saldo >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-            {simboloMoeda}{saldo > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}
+            {totalReceita > 0 || totalDespesa > 0 ? `${simboloMoeda} ${saldo.toFixed(2).replace('.', ',')}` : '-'}
           </p>
         </div>
       </div>
@@ -64,7 +89,7 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={({ name, value }) => `${name}: {simboloMoeda} ${value.toFixed(2).replace('.', ',')}`}
+                label={({ name, value }) => `${name}: ${simboloMoeda} ${value.toFixed(2).replace('.', ',')}`}
                 outerRadius={80}
                 fill="#8884d8"
                 dataKey="value"
@@ -73,7 +98,6 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value) => `{simboloMoeda} ${value.toFixed(2).replace('.', ',')}`} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
@@ -96,7 +120,7 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={({ name, value }) => `${name}: {simboloMoeda} ${value.toFixed(2).replace('.', ',')}`}
+                label={({ name, value }) => `${name}: ${simboloMoeda} ${value.toFixed(2).replace('.', ',')}`}
                 outerRadius={80}
                 fill="#8884d8"
                 dataKey="value"
@@ -105,9 +129,29 @@ export default function DashboardComGrafico({ movimentos, usuarioAtual, simboloM
                   <Cell key={`cell-${index}`} fill={COLORS_CATEGORIA[index % COLORS_CATEGORIA.length]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value) => `{simboloMoeda} ${value.toFixed(2).replace('.', ',')}`} />
               <Legend />
             </PieChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      {/* Gráfico de Barras - Receitas vs Despesas Mensal */}
+      {dadosBarras.length > 0 && (
+        <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md">
+          <h3 className="text-lg font-bold mb-4">Comparação Mensal: Receitas vs Despesas</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={dadosBarras}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="mes" />
+              <YAxis />
+              <Tooltip 
+                formatter={(value) => `${simboloMoeda} ${value.toFixed(2).replace('.', ',')}`}
+                labelStyle={{ color: '#333' }}
+              />
+              <Legend />
+              <Bar dataKey="receitas" name="Receitas" fill="#10b981" />
+              <Bar dataKey="despesas" name="Despesas" fill="#ef4444" />
+            </BarChart>
           </ResponsiveContainer>
         </div>
       )}

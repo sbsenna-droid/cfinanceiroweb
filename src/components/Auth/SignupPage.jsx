@@ -38,6 +38,13 @@ export default function SignupPage({ onSignup, onBack }) {
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSignup();
+    }
+  };
+
   const handleSignup = () => {
     if (validarFormulario()) {
       onSignup(nome, email, password, password2, plano);
@@ -53,7 +60,8 @@ export default function SignupPage({ onSignup, onBack }) {
           type="text" 
           placeholder="Seu nome completo" 
           value={nome} 
-          onChange={(e) => setNome(e.target.value)} 
+          onChange={(e) => setNome(e.target.value)}
+          onKeyPress={handleKeyPress}
           className={`w-full px-4 py-2 border-2 rounded-lg mb-2 focus:outline-none ${errors.nome ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-purple-600'}`}
         />
         {errors.nome && <p className="text-red-500 text-sm mb-4">❌ {errors.nome}</p>}
@@ -62,48 +70,47 @@ export default function SignupPage({ onSignup, onBack }) {
           type="email" 
           placeholder="seu@email.com" 
           value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
+          onChange={(e) => setEmail(e.target.value)}
+          onKeyPress={handleKeyPress}
           className={`w-full px-4 py-2 border-2 rounded-lg mb-2 focus:outline-none ${errors.email ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-purple-600'}`}
         />
         {errors.email && <p className="text-red-500 text-sm mb-4">❌ {errors.email}</p>}
 
-        <div className="mb-2">
-          <div className="flex gap-2">
-            <input 
-              type={showPassword ? "text" : "password"} 
-              placeholder="Senha (mínimo 4 dígitos)" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              className={`flex-1 px-4 py-2 border-2 rounded-lg focus:outline-none ${errors.password ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-purple-600'}`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="px-3 py-2 border-2 border-purple-600 text-purple-600 rounded-lg font-bold hover:bg-purple-50 text-sm whitespace-nowrap"
-            >
-              {showPassword ? 'Ocultar' : 'Ver'}
-            </button>
-          </div>
+        <div className="mb-2 relative">
+          <input 
+            type={showPassword ? "text" : "password"} 
+            placeholder="Senha (mínimo 4 dígitos)" 
+            value={password} 
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyPress={handleKeyPress}
+            className={`w-full px-4 py-2 pr-12 border-2 rounded-lg focus:outline-none ${errors.password ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-purple-600'}`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-purple-600 font-bold hover:bg-purple-50 rounded text-lg"
+          >
+            {showPassword ? '👁️' : '👁️‍🗨️'}
+          </button>
         </div>
         {errors.password && <p className="text-red-500 text-sm mb-4">❌ {errors.password}</p>}
 
-        <div className="mb-2">
-          <div className="flex gap-2">
-            <input 
-              type={showPassword2 ? "text" : "password"} 
-              placeholder="Confirmar Senha" 
-              value={password2} 
-              onChange={(e) => setPassword2(e.target.value)} 
-              className={`flex-1 px-4 py-2 border-2 rounded-lg focus:outline-none ${errors.password2 ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-purple-600'}`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword2(!showPassword2)}
-              className="px-3 py-2 border-2 border-purple-600 text-purple-600 rounded-lg font-bold hover:bg-purple-50 text-sm whitespace-nowrap"
-            >
-              {showPassword2 ? 'Ocultar' : 'Ver'}
-            </button>
-          </div>
+        <div className="mb-2 relative">
+          <input 
+            type={showPassword2 ? "text" : "password"} 
+            placeholder="Confirmar Senha" 
+            value={password2} 
+            onChange={(e) => setPassword2(e.target.value)}
+            onKeyPress={handleKeyPress}
+            className={`w-full px-4 py-2 pr-12 border-2 rounded-lg focus:outline-none ${errors.password2 ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-purple-600'}`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword2(!showPassword2)}
+            className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-purple-600 font-bold hover:bg-purple-50 rounded text-lg"
+          >
+            {showPassword2 ? '👁️' : '👁️‍🗨️'}
+          </button>
         </div>
         {errors.password2 && <p className="text-red-500 text-sm mb-6">❌ {errors.password2}</p>}
 
@@ -140,10 +147,6 @@ export default function SignupPage({ onSignup, onBack }) {
         >
           Voltar ao Login
         </button>
-
-        <p className="text-xs text-gray-500 text-center mt-4">
-          Dados armazenados no servidor
-        </p>
       </div>
     </div>
   );

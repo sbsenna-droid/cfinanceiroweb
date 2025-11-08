@@ -1,22 +1,33 @@
 import React, { useState } from 'react';
 
-export default function MovimentosPage({ usuarioAtual, categorias, movimentos, setMovimentos, salvarDados }) {
+export default function MovimentosPage({ usuarioAtual, categorias, movimentos, setMovimentos, salvarDados, simboloMoeda = 'R$', moeda = 'BRL' }) {
   const [showModal, setShowModal] = useState(false);
   const [tipo, setTipo] = useState('despesa');
   const [categoria, setCategoria] = useState(categorias[0]?.id || '');
   const [subcategoria, setSubcategoria] = useState('');
-  const [valor, setValor] = useState('0,00');
+  const [valor, setValor] = useState('');
   const [data, setData] = useState(new Date().toISOString().split('T')[0]);
   const [descricao, setDescricao] = useState('');
 
   const categoriaSelecionada = categorias.find(c => c.id == categoria);
 
+  // Detectar se a moeda tem centavos
+  const moedaTemCentavos = () => {
+    const moedasSemCentavos = ['JPY', 'KRW', 'VND', 'IDR', 'CLP']; // Iene, Won, Dong, Rupia, Peso chileno
+    return !moedasSemCentavos.includes(moeda);
+  };
+
   const formatarValor = (valorStr) => {
     const apenasNumeros = valorStr.replace(/\D/g, '');
-    if (apenasNumeros.length === 0) return '0,00';
+    if (apenasNumeros.length === 0) return '';
     
-    const inteiro = apenasNumeros.slice(0, -2) || '0';
-    const decimais = apenasNumeros.slice(-2).padStart(2, '0');
+    // Se tem menos de 3 dígitos, não formata (evita 0,01 ao digitar "1")
+    if (apenasNumeros.length <= 2) {
+      return apenasNumeros;
+    }
+    
+    const inteiro = apenasNumeros.slice(0, -2);
+    const decimais = apenasNumeros.slice(-2);
     
     return inteiro + ',' + decimais;
   };
@@ -24,14 +35,44 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
   const handleValorChange = (e) => {
     const valorInput = e.target.value;
     const apenasNumeros = valorInput.replace(/\D/g, '');
+    
     if (apenasNumeros.length <= 10) {
-      const formatado = formatarValor(valorInput);
-      setValor(formatado);
+      // Apenas armazena os números, sem formatação visual
+      setValor(apenasNumeros);
+    }
+  };
+  
+  const formatarValorExibicao = () => {
+    if (!valor || valor.length === 0) return '';
+    
+    const temCentavos = moedaTemCentavos();
+    
+    if (temCentavos) {
+      // Moedas com centavos (BRL): 1.234,56
+      if (valor.length === 1) return valor;
+      if (valor.length === 2) return valor;
+      
+      const inteiro = valor.slice(0, -2);
+      const decimais = valor.slice(-2);
+      
+      // Adicionar pontos a cada 3 dígitos na parte inteira
+      const inteiroFormatado = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      
+      return inteiroFormatado + ',' + decimais;
+    } else {
+      // Moedas sem centavos (JPY): 1.234
+      // Adicionar pontos a cada 3 dígitos
+      return valor.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
   };
 
   const converterParaNumero = (valorStr) => {
-    return parseFloat(valorStr.replace(',', '.'));
+    // valorStr agora é apenas números (ex: "12345")
+    if (!valorStr || valorStr.length === 0) return 0;
+    const numero = parseInt(valorStr, 10);
+    
+    // Se a moeda tem centavos, divide por 100 (últimos 2 dígitos = centavos)
+    return moedaTemCentavos() ? numero / 100 : numero;
   };
 
   const handleKeyPress = (e) => {
@@ -47,7 +88,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
       return;
     }
 
-    if (!valor || valor === '0,00') {
+    if (!valor || valor.length === 0 || converterParaNumero(valor) === 0) {
       alert('Informe um valor valido');
       return;
     }
@@ -68,11 +109,11 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
       return;
     }
 
-    const ehCategoriaReceita = ['Salario', 'Bonus', 'Venda', 'Freelance', 'Investimento', 'Presente', 'Rendimento', 'Comercio'].some(
+    const ehCategoriaReceita = ['Salario', 'Salário', 'Bonus', 'Bônus', 'Venda', 'Freelance', 'Investimento', 'Presente', 'Rendimento', 'Comercio', 'Comércio'].some(
       word => categoriaSel.nome.toLowerCase().includes(word.toLowerCase())
     );
     
-    const ehCategoriaDespesa = ['Casa', 'Transporte', 'Alimentacao', 'Saude', 'Educacao', 'Diversao', 'Utilitarios', 'Lazer', 'Compras', 'Servicos'].some(
+    const ehCategoriaDespesa = ['Casa', 'Transporte', 'Alimentacao', 'Alimentação', 'Saude', 'Saúde', 'Educacao', 'Educação', 'Diversao', 'Diversão', 'Utilitarios', 'Utilitários', 'Lazer', 'Compras', 'Servicos', 'Serviços'].some(
       word => categoriaSel.nome.toLowerCase().includes(word.toLowerCase())
     );
 
@@ -103,7 +144,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
     salvarDados(undefined, novosMovimentos);
     setShowModal(false);
     alert('Movimento ' + tipo + ' adicionado com sucesso!');
-    setValor('0,00');
+    setValor('');
     setDescricao('');
     setTipo('despesa');
     setSubcategoria('');
@@ -148,6 +189,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
                   setTipo(e.target.value);
                   setSubcategoria('');
                 }} 
+                onKeyPress={handleKeyPress}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 <option value="despesa">Despesa</option>
@@ -160,6 +202,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
               <select 
                 value={categoria} 
                 onChange={(e) => { setCategoria(e.target.value); setSubcategoria(''); }} 
+                onKeyPress={handleKeyPress}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 {categorias.map(cat => (
@@ -173,6 +216,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
               <select 
                 value={subcategoria} 
                 onChange={(e) => setSubcategoria(e.target.value)} 
+                onKeyPress={handleKeyPress}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 <option value="">Selecione uma subcategoria</option>
@@ -183,17 +227,16 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
             </div>
 
             <div className="mb-4">
-              <label className="block text-gray-700 font-bold mb-2">Valor (R$)</label>
+              <label className="block text-gray-700 font-bold mb-2">Valor ({simboloMoeda})</label>
               <input 
                 type="text"
-                value={valor} 
+                value={formatarValorExibicao()} 
                 onChange={handleValorChange}
                 onKeyPress={handleKeyPress}
-                placeholder="0,00"
+                placeholder=""
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 text-right font-mono text-lg" 
                 inputMode="decimal"
               />
-              <p className="text-xs text-gray-500 mt-1">Formato: 0,00 - Pressione Enter para salvar</p>
             </div>
 
             <div className="mb-4">
@@ -202,6 +245,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
                 type="date" 
                 value={data} 
                 onChange={(e) => setData(e.target.value)} 
+                onKeyPress={handleKeyPress}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" 
               />
             </div>
@@ -211,6 +255,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
               <textarea 
                 value={descricao} 
                 onChange={(e) => setDescricao(e.target.value)} 
+                onKeyPress={handleKeyPress}
                 placeholder="Digite uma descricao..." 
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" 
               />
@@ -249,7 +294,7 @@ export default function MovimentosPage({ usuarioAtual, categorias, movimentos, s
                   <p className="text-sm text-gray-600">{new Date(m.data).toLocaleDateString('pt-BR')}</p>
                 </div>
                 <p className={'font-bold text-lg ' + (m.tipo === 'receita' ? 'text-green-600' : 'text-red-600')}>
-                  {m.tipo === 'receita' ? '+' : '-'} R$ {m.valor.toFixed(2).replace('.', ',')}
+                  {m.tipo === 'receita' ? '+' : '-'} {simboloMoeda} {m.valor.toFixed(2).replace('.', ',')}
                 </p>
               </div>
               {m.descricao && <p className="text-sm text-gray-500 mb-2">{m.descricao}</p>}

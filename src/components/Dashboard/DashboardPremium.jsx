@@ -54,7 +54,7 @@ export default function DashboardPremium({ movimentos, simboloMoeda = 'R$', gera
         <div className="text-right">
           <p className="text-sm text-gray-600">Saldo Total</p>
           <p className={`text-2xl font-bold ${saldo >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {simboloMoeda}{saldo > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}
+            {saldo !== 0 ? `${simboloMoeda} ${Math.abs(saldo).toFixed(2).replace('.', ',')}` : '-'}
           </p>
         </div>
       </div>
@@ -139,12 +139,12 @@ export default function DashboardPremium({ movimentos, simboloMoeda = 'R$', gera
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-lg shadow-md border-l-4 border-green-500">
           <p className="text-sm text-gray-600">Total Receitas</p>
-          <p className="text-2xl font-bold text-green-600">{simboloMoeda}{totalReceita > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
+          <p className="text-2xl font-bold text-green-600">{totalReceita > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
         </div>
         
         <div className="bg-white p-4 rounded-lg shadow-md border-l-4 border-red-500">
           <p className="text-sm text-gray-600">Total Despesas</p>
-          <p className="text-2xl font-bold text-red-600">{simboloMoeda}{totalDespesa > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
+          <p className="text-2xl font-bold text-red-600">{totalDespesa > 0 ? `${simboloMoeda} ${totalDespesa.toFixed(2).replace('.', ',')}` : '-'}</p>
         </div>
         
         <div className="bg-white p-4 rounded-lg shadow-md border-l-4 border-blue-500">

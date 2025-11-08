@@ -45,24 +45,22 @@ export default function LoginPage({ onLogin, onSignup, onRecover }) {
           className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg mb-4 focus:border-purple-600 focus:outline-none" 
         />
 
-        <div className="mb-6">
-          <div className="flex gap-2">
-            <input 
-              type={showPassword ? "text" : "password"} 
-              placeholder="Senha (mínimo 4 dígitos)" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none" 
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="px-3 py-2 border-2 border-purple-600 text-purple-600 rounded-lg font-bold hover:bg-purple-50 text-sm"
-            >
-              {showPassword ? 'Ocultar' : 'Ver'}
-            </button>
-          </div>
+        <div className="mb-6 relative">
+          <input 
+            type={showPassword ? "text" : "password"} 
+            placeholder="Senha (mínimo 4 dígitos)" 
+            value={password} 
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyPress={handleKeyPress}
+            className="w-full px-4 py-2 pr-16 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none" 
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-purple-600 font-bold hover:bg-purple-50 rounded text-sm"
+          >
+            {showPassword ? '👁️' : '👁️‍🗨️'}
+          </button>
         </div>
 
         <button 

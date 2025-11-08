@@ -28,18 +28,18 @@ export default function DashboardGratuito({ movimentos, simboloMoeda = 'R$', onN
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-green-500 hover:shadow-lg transition">
           <p className="text-gray-600 text-xs sm:text-sm font-medium">Total Receitas</p>
-          <p className="text-2xl sm:text-3xl font-bold text-green-600 mt-2">{simboloMoeda}{totalReceita > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-green-600 mt-2">{totalReceita > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
         </div>
         
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-red-500 hover:shadow-lg transition">
           <p className="text-gray-600 text-xs sm:text-sm font-medium">Total Despesas</p>
-          <p className="text-2xl sm:text-3xl font-bold text-red-600 mt-2">{simboloMoeda}{totalDespesa > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-red-600 mt-2">{totalDespesa > 0 ? `${simboloMoeda} ${totalDespesa.toFixed(2).replace('.', ',')}` : '-'}</p>
         </div>
         
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-blue-500 hover:shadow-lg transition">
           <p className="text-gray-600 text-xs sm:text-sm font-medium">Saldo</p>
           <p className={`text-2xl sm:text-3xl font-bold mt-2 ${saldo >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-            {simboloMoeda}{saldo > 0 ? `${simboloMoeda} ${totalReceita.toFixed(2).replace('.', ',')}` : '-'}
+            {saldo !== 0 ? `${simboloMoeda} ${Math.abs(saldo).toFixed(2).replace('.', ',')}` : '-'}
           </p>
         </div>
       </div>
